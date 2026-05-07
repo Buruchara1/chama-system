@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Secret Keys Management</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+body {
+    background: #0f172a;
+    color: white;
+    font-family: 'Roboto', sans-serif;
+}
+
+.container {
+    margin-top: 40px;
+}
+
+.card {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.table {
+    color: white;
+}
+
+.badge-used {
+    background: #dc3545;
+}
+
+.badge-unused {
+    background: #28a745;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header mb-4">
+        <div>
+            <h3><i class="bi bi-key"></i> Secret Keys Management</h3>
+            <small>Only accessible by Super Admin (Chairperson)</small>
+        </div>
+
+        <a href="{{ url_for('admin_dashboard2') }}" class="btn btn-outline-light btn-sm">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <!-- GENERATE KEY SECTION -->
+    <div class="card">
+        <h5>Generate New Secret Key</h5>
+
+        <form method="POST" action="/generate_key">
+            <button class="btn btn-success btn-sm mt-2">
+                <i class="bi bi-plus-circle"></i> Generate Key
+            </button>
+        </form>
+    </div>
+
+    <!-- KEYS TABLE -->
+    <div class="card">
+        <h5>All Secret Keys</h5>
+
+        <table class="table table-bordered table-hover mt-3">
+            <thead>
+                <tr>
+                    <th>Key</th>
+                    <th>Status</th>
+                    <th>Used By</th>
+                    <th>Date Created</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for key in keys %}
+                <tr>
+                    <td>{{ key.code }}</td>
+
+                    <td>
+                        {% if key.is_used %}
+                            <span class="badge badge-used">USED</span>
+                        {% else %}
+                            <span class="badge badge-unused">AVAILABLE</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if key.used_by %}
+                            {{ key.used_by }}
+                        {% else %}
+                            ---
+                        {% endif %}
+                    </td>
+
+                    <td>{{ key.created_at }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Registration</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.card {
+    max-width: 650px;
+    margin: auto;
+    margin-top: 40px;
+    padding: 30px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.hint {
+    font-size: 0.75rem;
+    color: gray;
+}
+
+.is-invalid {
+    border-color: #dc3545;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2 class="text-center mb-4">Admin Registration</h2>
+
+<!-- 🔵 SYSTEM NOTICE -->
+<div class="alert alert-info" style="font-size: 0.85rem;">
+    First admin must be <b>Chairperson</b> and will automatically become <b>Super Admin</b>.
+    All other admins require a valid secret key.
+</div>
+
+<form method="POST" action="/admin_register" autocomplete="off">
+
+    <input type="text" style="display:none">
+    <input type="password" style="display:none">
+
+    <!-- FULL NAME -->
+    <div class="mb-3">
+        <label>Full Name</label>
+        <input type="text" name="fullname"
+               value="{{ old_data.fullname or '' }}"
+               class="form-control form-control-sm"
+               required>
+    </div>
+
+    <!-- PHONE -->
+    <div class="mb-3">
+        <label>Phone Number</label>
+        <input type="tel" name="phone"
+               value="{{ old_data.phone or '' }}"
+               class="form-control form-control-sm"
+               placeholder="07XXXXXXXX"
+               required>
+        <div class="hint">Used for contact & verification</div>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="mb-3">
+        <label>Email</label>
+        <input type="email" name="email"
+               value="{{ old_data.email or '' }}"
+               class="form-control form-control-sm"
+               required>
+    </div>
+
+    <!-- ADMIN TYPE -->
+    <div class="mb-3">
+        <label>Admin Type</label>
+        <select name="admin_type" class="form-select form-select-sm" required>
+            <option disabled selected>Select Admin Type</option>
+            <option>Chairperson</option>
+            <option>Treasurer</option>
+            <option>Secretary</option>
+            <option>Auditor</option>
+        </select>
+
+        {% if errors.admin_type %}
+        <div class="text-danger small mt-1">
+            {{ errors.admin_type }}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ADDRESS -->
+    <div class="mb-3">
+        <label>Address</label>
+        <input type="text" name="address"
+               value="{{ old_data.address or '' }}"
+               class="form-control form-control-sm"
+               required>
+    </div>
+
+    <!-- GENDER -->
+    <div class="mb-3">
+        <label>Gender</label>
+        <select name="gender" class="form-select form-select-sm" required>
+            <option disabled selected>Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+    </div>
+
+    <!-- DOB -->
+    <div class="mb-3">
+        <label>Date of Birth</label>
+        <input type="date" name="dob"
+               value="{{ old_data.dob or '' }}"
+               class="form-control form-control-sm"
+               required>
+    </div>
+
+    <!-- USERNAME -->
+    <div class="mb-3">
+        <label>Username</label>
+        <input type="text"
+               name="username"
+               value="{{ old_data.username or '' }}"
+               class="form-control form-control-sm {% if errors.username %}is-invalid{% endif %}"
+               autocomplete="new-username"
+               required>
+
+        {% if errors.username %}
+        <div class="invalid-feedback d-block">
+            {{ errors.username }}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="mb-3">
+        <label>Password</label>
+        <input type="password"
+               name="password"
+               class="form-control form-control-sm {% if errors.password %}is-invalid{% endif %}"
+               autocomplete="new-password"
+               required>
+
+        {% if errors.password %}
+        <div class="invalid-feedback d-block">
+            {% for err in errors.password %}
+                <div>• {{ err }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 🔑 SECRET KEY (ONLY FOR NON-FIRST ADMINS) -->
+    <div class="mb-3">
+        <label>Secret Key (Only for additional admins)</label>
+        <input type="text"
+               name="secret_key"
+               value="{{ old_data.secret_key or '' }}"
+               class="form-control form-control-sm">
+
+        {% if errors.secret_key %}
+        <div class="text-danger small mt-1">
+            {{ errors.secret_key }}
+        </div>
+        {% endif %}
+
+        <div class="hint">
+            Leave empty only for the first Chairperson (Super Admin setup).
+        </div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="d-flex justify-content-between align-items-center">
+        <button class="btn btn-success btn-sm">Register</button>
+        <a href="/admin_login" class="btn btn-link btn-sm">Back to Login</a>
+    </div>
+
+</form>
+
+</div>
+
+</body>
+</html>

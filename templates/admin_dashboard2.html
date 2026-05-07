@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    background:#dee3e7;
+}
+
+/* BRAND */
+.brand-top {
+    position: fixed;
+    top: 12px;
+    left: 270px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #0c0707;
+    transition: left 0.3s ease;
+}
+.sidebar.collapsed ~ .brand-top { left: 80px; }
+
+/* SIDEBAR */
+.sidebar {
+    height: 100vh;
+    width: 220px;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    background-color: #0e4163;
+    color: #fff;
+    transition: width 0.3s;
+    padding-top: 20px;
+}
+
+.sidebar.collapsed { width: 70px; }
+
+.sidebar ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.sidebar .nav-link {
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.sidebar .nav-link:hover {
+    background-color: #010305;
+}
+
+.sidebar.collapsed .nav-link span {
+    display: none;
+}
+
+/* TOGGLE */
+.sidebar-toggle {
+    position: fixed;
+    top: 10px;
+    left: 230px;
+    background-color: #040808;
+    color: #fff;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.sidebar.collapsed ~ .sidebar-toggle { left: 0px; }
+
+/* MAIN */
+.main-content {
+    margin-left: 220px;
+    padding: 40px;
+}
+.sidebar.collapsed ~ .main-content {
+    margin-left: 60px;
+}
+
+/* TOP BAR */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* CARD */
+.card {
+    background-color: rgba(101, 227, 236, 0.86);
+    padding: 25px;
+    border-radius: 12px;
+    transition: 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* TABLE */
+th {
+    background-color: #0a1016;
+    color: #fff;
+}
+
+td, th {
+    text-align: center;
+    padding: 12px;
+}
+
+/* GRAPH */
+.right-graph {
+    background-color: rgba(26, 57, 59, 0.93);
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 20px;
+    max-width: 700px;
+}
+
+.right-graph h3 {
+    color: #fff;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+<ul class="nav flex-column">
+
+<li>
+<a class="nav-link" href="{{ url_for('admin_dashboard2') }}">
+<i class="bi bi-speedometer2"></i><span>Dashboard</span>
+</a>
+</li>
+
+<li>
+<a class="nav-link" href="{{url_for('admin_loans')}}">
+<i class="bi bi-cash-stack"></i><span>Loan Requests</span>
+</a>
+</li>
+
+<!-- 🔑 ADMIN MANAGEMENT (NEW) -->
+{% if admin.is_super_admin %}
+<li>
+<a class="nav-link" href="/admin_register">
+<i class="bi bi-person-plus"></i><span>Create Admin</span>
+</a>
+</li>
+
+<li>
+<a class="nav-link" href="/admin_keys">
+<i class="bi bi-key"></i><span>Secret Keys</span>
+</a>
+</li>
+{% endif %}
+
+<li>
+<a class="nav-link" href="{{ url_for('logout') }}">
+<i class="bi bi-box-arrow-right"></i><span>Logout</span>
+</a>
+</li>
+
+</ul>
+</div>
+
+<!-- BRAND -->
+<div class="brand-top">
+<i class="bi bi-piggy-bank" style="color:#020708;"></i>
+MAPATO CHAMA ADMIN
+</div>
+
+<!-- TOGGLE -->
+<button class="sidebar-toggle" id="sidebarToggle">
+<i class="bi bi-list"></i>
+</button>
+
+<!-- MAIN -->
+<div class="main-content">
+
+<!-- TOP BAR -->
+<div class="top-bar">
+    <div></div>
+
+    <div class="user-info">
+        <div>
+            <small style="color:gray;">Welcome</small><br>
+            <strong>{{ admin_name }}</strong><br>
+
+            <span style="background:#ff9800;color:white;padding:3px 8px;border-radius:10px;font-size:0.7rem;">
+                Admin Panel
+            </span>
+
+            <!-- 🔥 SUPER ADMIN BADGE -->
+            {% if admin.is_super_admin %}
+            <span style="background:#28a745;color:white;padding:3px 8px;border-radius:10px;font-size:0.7rem;margin-left:5px;">
+                Super Admin
+            </span>
+            {% endif %}
+        </div>
+        <i class="bi bi-person-badge" style="font-size:1.8rem;color:#0e4163;"></i>
+    </div>
+</div>
+
+<!-- SYSTEM INFO -->
+{% if admin.is_super_admin %}
+<div class="alert alert-info">
+    You are managing the system as <b>Super Admin (Chairperson)</b>. You control admin creation and secret keys.
+</div>
+{% endif %}
+
+<!-- SUMMARY CARDS -->
+<div class="card mb-3">
+<h4><i class="bi bi-people"></i> Members Overview</h4>
+<p>Total Members: <strong>{{ members|length }}</strong></p>
+<p>Total Savings: <strong>KES {{ total_savings }}</strong></p>
+</div>
+
+<!-- MEMBERS TABLE -->
+<div class="card">
+<h4><i class="bi bi-table"></i> Members Summary</h4>
+
+<table class="table table-hover table-bordered mt-3">
+<thead>
+<tr>
+<th>Name</th>
+<th>Total Contribution</th>
+<th>Dividends (5%)</th>
+</tr>
+</thead>
+
+<tbody>
+{% for m in members %}
+<tr>
+<td>{{ m.fullname }}</td>
+<td>{{ m.contribution }}</td>
+<td>{{ m.dividends }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<!-- GRAPH -->
+<div class="right-graph">
+<h3>System Savings Trend</h3>
+<canvas id="adminChart" height="120"></canvas>
+</div>
+
+</div>
+
+<script>
+// Sidebar toggle
+const sidebar = document.getElementById('sidebar');
+document.getElementById('sidebarToggle').onclick = () => {
+    sidebar.classList.toggle('collapsed');
+};
+
+// Chart
+const ctx = document.getElementById('adminChart').getContext('2d');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ months | tojson }},
+        datasets: [{
+            data: {{ contributions_by_month | tojson }},
+            tension: 0.4,
+            borderColor: '#00d2ff',
+            borderWidth: 3,
+            pointRadius: 2,
+            pointBackgroundColor: '#00d2ff',
+            fill: true,
+            backgroundColor: function(context) {
+                const chart = context.chart;
+                const {ctx, chartArea} = chart;
+                if (!chartArea) return null;
+
+                const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                gradient.addColorStop(0, 'rgba(0,210,255,0.4)');
+                gradient.addColorStop(1, 'rgba(0,210,255,0.05)');
+                return gradient;
+            }
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { ticks: { color: '#ccc' } },
+            y: { ticks: { color: '#ccc' } }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

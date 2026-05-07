@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Member Registration</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* CARD */
+.card {
+    max-width: 620px;
+    margin: auto;
+    margin-top: 40px;
+    padding: 30px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.97);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+/* HEADER */
+.card h2 {
+    font-weight: 700;
+    color: #1e3c72;
+}
+
+/* INPUT ICON WRAPPER */
+.input-group-text {
+    background: #eef2f7;
+    border-radius: 8px 0 0 8px;
+}
+
+/* INPUT */
+.form-control, .form-select {
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+/* ERROR STYLE */
+.is-invalid {
+    border-color: #dc3545;
+}
+
+/* HINT */
+.hint {
+    font-size: 0.75rem;
+    color: gray;
+}
+
+/* BUTTON */
+.btn-success {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* LINK */
+.btn-link {
+    text-decoration: none;
+    font-size: 0.85rem;
+}
+
+/* TITLE ICON */
+.title-icon {
+    font-size: 2rem;
+    color: #1e3c72;
+    display: block;
+    margin-bottom: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="text-center mb-3">
+        <i class="bi bi-person-plus-fill title-icon"></i>
+        <h2>Member Registration</h2>
+    </div>
+
+<form method="POST" action="/member_register" autocomplete="off">
+
+    <!-- 🔐 Anti-autofill -->
+    <input type="text" style="display:none">
+    <input type="password" style="display:none">
+
+    <!-- FULL NAME -->
+    <div class="mb-3">
+        <label>Full Name</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input type="text" name="fullname"
+                   value="{{ old_data.fullname or '' }}"
+                   class="form-control form-control-sm"
+                   required>
+        </div>
+    </div>
+
+    <!-- PHONE -->
+    <div class="mb-3">
+        <label>Phone Number</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+            <input type="tel" name="phone"
+                   value="{{ old_data.phone or '' }}"
+                   class="form-control form-control-sm"
+                   placeholder="07XXXXXXXX"
+                   required>
+        </div>
+        <div class="hint">Used for contact & loan verification</div>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="mb-3">
+        <label>Email</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input type="email" name="email"
+                   value="{{ old_data.email or '' }}"
+                   class="form-control form-control-sm"
+                   required>
+        </div>
+    </div>
+
+    <!-- MEMBERSHIP -->
+    <div class="mb-3">
+        <label>Membership No</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+            <input type="text" name="membership_no"
+                   value="{{ old_data.membership_no or '' }}"
+                   class="form-control form-control-sm"
+                   required>
+        </div>
+    </div>
+
+    <!-- ADDRESS -->
+    <div class="mb-3">
+        <label>Address</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+            <input type="text" name="address"
+                   value="{{ old_data.address or '' }}"
+                   class="form-control form-control-sm"
+                   required>
+        </div>
+    </div>
+
+    <!-- GENDER -->
+    <div class="mb-3">
+        <label>Gender</label>
+        <select name="gender" class="form-select form-select-sm" required>
+            <option disabled {% if not old_data.gender %}selected{% endif %}>Select Gender</option>
+            <option {% if old_data.gender == 'Male' %}selected{% endif %}>Male</option>
+            <option {% if old_data.gender == 'Female' %}selected{% endif %}>Female</option>
+            <option {% if old_data.gender == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+    </div>
+
+    <!-- DOB -->
+    <div class="mb-3">
+        <label>Date of Birth</label>
+        <input type="date" name="dob"
+               value="{{ old_data.dob or '' }}"
+               class="form-control form-control-sm"
+               required>
+    </div>
+
+    <!-- USERNAME -->
+    <div class="mb-3">
+        <label>Username</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+            <input type="text"
+                   name="username"
+                   value="{{ old_data.username or '' }}"
+                   class="form-control form-control-sm {% if errors.username %}is-invalid{% endif %}"
+                   autocomplete="new-username"
+                   required>
+        </div>
+
+        {% if errors.username %}
+        <div class="invalid-feedback d-block">
+            {{ errors.username }}
+        </div>
+        {% endif %}
+
+        <div class="hint">Must be unique. If taken, choose another.</div>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="mb-3">
+        <label>Password</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password"
+                   name="password"
+                   class="form-control form-control-sm {% if errors.password %}is-invalid{% endif %}"
+                   autocomplete="new-password"
+                   required>
+        </div>
+
+        {% if errors.password %}
+        <div class="invalid-feedback d-block">
+            {% for err in errors.password %}
+                <div>{{ err }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="hint">
+            Must contain: 8+ characters, uppercase, lowercase, number, special character
+        </div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="d-flex justify-content-between align-items-center">
+        <button class="btn btn-success btn-sm">
+            <i class="bi bi-check-circle"></i> Register
+        </button>
+        <a href="/member_login" class="btn btn-link btn-sm">Back to Login</a>
+    </div>
+
+</form>
+</div>
+
+</body>
+</html>
